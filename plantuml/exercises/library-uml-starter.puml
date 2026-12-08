@@ -27,19 +27,89 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Only borrowable items support borrow/return/hold, so those operations live in
+' an interface that reference-only items never realize.
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(m : Member) : void
+  + returnItem() : void
+  + placeHold(m : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+' Books and DVDs differ only in loan period, so the period is a field set by
+' each subclass's constructor rather than separate behaviour.
+abstract class BorrowableItem {
+  - loanPeriodDays : int
+  - borrower : Member
+  - holds : List<Hold>
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(m : Member) : void
+  + returnItem() : void
+  + placeHold(m : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + Book(title : String, catalogueNumber : String)
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + DVD(title : String, catalogueNumber : String)
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem
+
+class Hold {
+  - member : Member
+  - item : BorrowableItem
+  - datePlaced : LocalDate
+  + getMember() : Member
+  + getItem() : BorrowableItem
+}
+
+' Both kinds of user are people the library knows about and who log in.
+abstract class LibraryUser {
+  - name : String
+  - password : String
+  + getName() : String
+  + logIn(id : String, password : String) : boolean
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  - holds : List<Hold>
+  + getMemberNumber() : String
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(c : Catalogue, item : Item) : void
+  + waiveLateFee(m : Member) : void
+}
+
+class Catalogue {
+  - items : Map<String, Item>
+  + add(item : Item) : void
+  + find(catalogueNumber : String) : Item
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+LibraryUser <|-- Member
+LibraryUser <|-- Librarian
+
+Catalogue o-- "*" Item
+BorrowableItem "1" -- "*" Hold : queue of >
+Member "1" -- "*" Hold : places >
+BorrowableItem --> "0..1" Member : borrower
+Librarian ..> Catalogue : adds items to
+Librarian ..> Member : waives fee of
 
 @enduml
