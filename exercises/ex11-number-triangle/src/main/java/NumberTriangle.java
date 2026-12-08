@@ -2,6 +2,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Array;
+import java.util.List;
 
 /**
  * Exercise (Chapter: APIs, JSON, and Files) — reading data from a file into objects.
@@ -109,7 +111,18 @@ public class NumberTriangle {
     //       value of wherever you ended up. An empty path means "stay here".
     //       Hint: String#charAt(int) and String#length() are all you need for the
     //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+    int val = root;
+    NumberTriangle curr = this;
+    for (int i = 0; i < path.length(); i++) {
+      if (path.charAt(i) == 'l') {
+        curr = curr.left;
+        val = curr.getRoot();
+      } else {
+        curr = curr.right;
+        val = curr.getRoot();
+      }
+    }
+    return val;
   }
 
   /**
@@ -166,26 +179,32 @@ public class NumberTriangle {
     // to work with when reading a file line by line. See the file-reading section
     // of the "APIs, JSON, and Files" chapter.
     BufferedReader br = Files.newBufferedReader(Path.of(fname));
-
-    // TODO: define any variables that you want to use to keep track of things
-    //       between iterations of the loop below (for example, the row of
-    //       NumberTriangle objects that you built on the previous iteration).
-
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
+    NumberTriangle[] parents = {};
 
     String line = br.readLine();
     while (line != null) {
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-      System.out.println(line);
+      String[] chars = line.split(" ");
+      NumberTriangle[] kids = new NumberTriangle[chars.length];
+      for (int i = 0; i < chars.length; i++){
+        kids[i] = new NumberTriangle(Integer.parseInt(chars[i]));
+      }
+      if (parents.length == 0){
+        top = kids[0];
+        parents = kids;
 
-      // TODO: process the line. Splitting it on spaces gives you the numbers in
-      //       this row; make a NumberTriangle for each one, then wire this row up
-      //       as the children of the previous row. Remember the aliasing: the
-      //       right child of one node is the left child of the next node over.
-
+      }
+      else {
+        for (int i = 0; i < kids.length - 1; i++){
+          parents[i].setLeft(kids[i]);
+          parents[i].setRight(kids[i+1]);
+        }
+        parents = kids;
+      }
       // read the next line
       line = br.readLine();
     }
@@ -200,7 +219,8 @@ public class NumberTriangle {
    * @throws IOException if the file cannot be read
    */
   public static void main(String[] args) throws IOException {
-    NumberTriangle mt = NumberTriangle.loadTriangle("input_tree.txt");
+    NumberTriangle mt = NumberTriangle.loadTriangle(
+            "C:\\Users\\iansh\\IdeaProjects\\207-course-notes\\exercises\\ex11-number-triangle\\input_tree.txt");
     System.out.println("Root of the triangle: " + mt.getRoot());
   }
 }

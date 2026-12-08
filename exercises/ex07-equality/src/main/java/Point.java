@@ -15,10 +15,8 @@ import java.util.Objects;
  * Relevant reading: 2.6.1. toString, 2.6.2. equals, 2.6.3. hashCode.
  */
 public class Point {
-
   private final int x;
   private final int y;
-
   /**
    * Creates a point.
    *
@@ -47,7 +45,14 @@ public class Point {
   @Override
   public String toString() {
     // TODO
-    return "";
+    StringBuilder buf = new StringBuilder();
+    buf.append("(");
+    buf.append(this.x);
+    buf.append(", ");
+    buf.append(this.y);
+    buf.append(")");
+    String finished = buf.toString();
+    return finished;
   }
 
   /**
@@ -60,6 +65,11 @@ public class Point {
   public boolean equals(Object o) {
     // TODO: check that o is a Point (use `instanceof`), cast it, and compare
     //       the x and y fields.
+    if (o instanceof Point){
+      if (((Point) o).getX() == this.x && ((Point) o).getY() == this.y){
+        return true;
+      }
+    }
     return false;
   }
 
@@ -72,6 +82,7 @@ public class Point {
   @Override
   public int hashCode() {
     // TODO: Objects.hash(x, y) is an easy way to combine the fields.
-    return 0;
+    int code = Objects.hash(this.x, this.y);
+    return code;
   }
 }

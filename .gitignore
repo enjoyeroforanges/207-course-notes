@@ -11,6 +11,9 @@ target/
 *.iws
 out/
 
+# Local MCP / Claude Code config (machine-specific)
+.mcp.json
+
 # Compiled class file
 *.class
 

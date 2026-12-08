@@ -40,6 +40,9 @@ public class Aliasing {
      */
     public static void addInPlace(int[] arr, int amount) {
         // TODO: complete
+        for (int x = 0; x < arr.length; x++){
+            arr[x] += amount;
+        }
     }
 
     /**
@@ -52,6 +55,10 @@ public class Aliasing {
      */
     public static int[] addCopy(int[] arr, int amount) {
         // TODO: complete
-        return new int[1];
+        int[] newarr = new int[arr.length];
+        for (int x = 0; x < arr.length; x++){
+            newarr[x] = arr[x] + amount;
+        }
+        return newarr;
     }
 }
